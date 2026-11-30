@@ -1,0 +1,220 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,microtype}
+\usepackage{alltt}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{pdftitle={Optimal Matrix Completion},pdfauthor={Emaan Hariri}}
+\newcommand{\R}{\mathbb R}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Prob}{\mathbb P}
+\newcommand{\op}{\mathrm{op}}
+\newcommand{\norm}[1]{\lVert #1\rVert}
+\newcommand{\repo}{https://github.com/ehariri/optimal-matrix-completion}
+\newcommand{\rev}{v1.0.0}
+\newcommand{\auditbase}{\repo/blob/\rev/audit}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt plus 1pt minus 1pt}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\raggedbottom
+\begin{document}
+
+\begin{center}
+{\LARGE\bfseries Optimal Matrix Completion\par}
+\medskip
+{\large Emaan Hariri\par}
+\smallskip
+{\small November 2026}
+\end{center}
+
+\begin{abstract}
+Nuclear-norm minimization recovers any fixed real \(n_1\times n_2\) matrix of rank \(r\) and incoherence at most \(\mu\) with high probability from \(O(\mu r\max\{n_1,n_2\}\log(n_1+n_2))\) expected observations under independent Bernoulli sampling. For square matrices, the upper bound removes the extra logarithmic factor in Ding and Chen's guarantee. A trace estimate on one observation mask controls both the tangent-space sampling error and a finite polynomial certificate for recovery. For square matrices with \(\mu r\log n=o(n)\), we adapt Cand\`es and Tao's missed-row argument to prove a matching lower bound for every randomized estimator. Thus nuclear-norm minimization attains the minimax rate \(\Theta(\mu rn\log n)\) in this regime. Both bounds are verified in Lean. The formalization and this paper were developed with assistance from GPT 6.2 Astra, Claude Fable 5.2, and Gemini 4 (Carbon and Neon).
+\end{abstract}
+
+\section*{Recovery theorem}
+Fix \(M\in\R^{n_1\times n_2}\) with compact singular value decomposition
+\(M=U\Sigma V^{\mathsf T}\). For a set \(\Omega\) of observed positions consider
+\begin{equation}
+  \underset{X\in\R^{n_1\times n_2}}{\operatorname{minimize}}\ \norm{X}_*
+  \qquad\text{subject to}\qquad X_{ij}=M_{ij}\quad ((i,j)\in\Omega),
+  \label{eq:program}
+\end{equation}
+Here \(\norm{X}_*\) is the sum of the singular values of \(X\). The minimization ranges over all real matrices agreeing with the observations.
+
+\begin{theorem}\label{thm:recovery}
+There are absolute constants \(C,c>0\) with the following property. Let \(n_1,n_2,r\ge1\), with \(\operatorname{rank}(M)=r\), and write \(D=n_1+n_2\).
+Suppose that for some \(\mu\ge1\) the rows of the two singular frames satisfy
+\[
+  \max_i\norm{U_{i,:}}_2^2\le\frac{\mu r}{n_1},
+  \qquad
+  \max_j\norm{V_{j,:}}_2^2\le\frac{\mu r}{n_2}.
+\]
+If each position is included in \(\Omega\) independently with probability \(p\in[0,1]\) satisfying
+\[
+ p \ge C\,\frac{\mu r\log D}{\min(n_1,n_2)},
+\]
+then \(M\) is the unique minimizer of \eqref{eq:program} with probability at least \(1-D^{-c}\).
+\end{theorem}
+
+The proof gives \(C=2^{38}\) and \(c=3\). The probability is over the draw of \(\Omega\) for the fixed matrix \(M\). At the stated sampling threshold, the expected number of observations is \(C\mu r\max(n_1,n_2)\log D\), independently of the positive singular values. The size of the explicit constant makes this chiefly an asymptotic guarantee.
+
+\paragraph{Sharpness in the square case.}
+When \(n_1=n_2=n\) and \(\mu r\log n=o(n)\), Theorem~\ref{thm:recovery} attains the worst-case rate for high-probability exact recovery over the rank-\(r\), \(\mu\)-incoherent class. Appendix~\ref{app:minimax} proves the lower bound by showing how a missed row hides one sign from any estimator. Lean verifies both the rectangular recovery theorem and this square lower bound for randomized estimators. Ding and Chen obtained a sufficient count of order \(\mu rn\log n\,\log(\mu r)\) for the same program and identified the extra logarithm as the gap \cite[Thm.~2 and \S3.3.1]{dc}.
+
+\newpage
+\section*{Proof sketch}
+
+We follow the dual-certificate strategy of Cand\`es and Recht
+\cite[Lemma~3.1]{cr} with the approximate tangent match used by Gross
+\cite[Sec.~II-E]{gross} and Recht \cite[\S4]{recht}.
+
+\paragraph{Sampling on the tangent space.}
+Write \(S=UV^{\mathsf T}\) and let \(T=\{UA^{\mathsf T}+BV^{\mathsf T}:A\in\R^{n_2\times r},\, B\in\R^{n_1\times r}\}\).
+Let \(P_T,P_{T^\perp}\) be the Frobenius-orthogonal projections. At \(p=1\) feasibility fixes every entry. For \(0<p<1\), let \(R_\Omega\) multiply observed entries by \(1/p\) and set the others to zero. Write \(A_\Omega=P_TR_\Omega|_T\) and \(\Delta=I_T-A_\Omega\).
+For each position \(e\), let \(E_e\) be its matrix unit, \(u_e=P_TE_e\), and \(\xi_e=\mathbf1_{\{e\in\Omega\}}/p-1\). On \(T\),
+\[
+ -\Delta Z=\sum_e \xi_e\langle u_e,Z\rangle u_e .
+\]
+With \(L=\mu r/n_1+\mu r/n_2\), incoherence gives \(\|u_e\|_F^2\le L\), and \(\sum_e|\langle u_e,Z\rangle|^2=\|P_TZ\|_F^2\le\|Z\|_F^2\). In an even trace of order \(m\), a partition into \(b\) blocks assigns the same rank-one matrix \(u_eu_e^{\mathsf T}\) to each occurrence of a block. The \href{\repo/blob/\rev/MatrixCompletion/DirectEndpoint.lean}{cycle estimate} bounds its summed coefficient by \(n_1n_2 L^{m-b}\). At the \href{\repo/blob/\rev/MatrixCompletion/TerminalSingleRepeatTraceScale.lean}{chosen trace order}, \(\E\|\Delta\|_{T\to T}^m\le n_1n_2D^{-10}64^{-m}\). Markov's inequality gives the \href{\repo/blob/\rev/MatrixCompletion/EndpointMoment.lean}{sampling bound}
+\[
+  \Prob\{\norm{\Delta}_{T\to T}>1/16\}\le\tfrac12 D^{-3},
+\]
+where \(T\) carries the Frobenius norm.
+
+\paragraph{The finite certificate.}
+At depth \(K=\lfloor\log_4 D\rfloor\) take the supported matrix
+\[
+ Y_K=R_\Omega\sum_{\ell=0}^{K-1}\Delta^\ell S,\qquad Q_K=P_{T^\perp}Y_K.
+\]
+This truncates the Cand\`es--Tao Neumann series \cite[\S3.3]{ct} and uses
+the same fixed-mask sum as Ding and Chen's final stage \cite[(84)--(85)]{dc},
+starting from \(S\).
+
+Multiplication by \(P_TR_\Omega|_T=I_T-\Delta\) telescopes the sum and gives \(S-P_TY_K=\Delta^K S\). We show that \(\|\Delta\|_{T\to T}\le1/16\) and \(\|Q_K\|_{\op}\le3/8\) together suffice for recovery.
+
+A feasible perturbation \(H\) vanishes on every observed entry. Write \(H_T=P_TH\) and \(N=P_{T^\perp}H\). Since \(R_\Omega H=0\), we have \(A_\Omega H_T=-P_TR_\Omega N\). The lower bound \(\|A_\Omega H_T\|_F\ge(15/16)\|H_T\|_F\) and the upper bound \(\|R_\Omega N\|_F\le p^{-1}\|N\|_F\) imply \(\|H_T\|_F\le (2/p)\|N\|_F\). Also \(\|\Delta^K S\|_F\le16^{-K}\sqrt r\). The sampling hypothesis gives \(\sqrt r/p\le D\) and \(K\ge3\). Since \(D<4^{K+1}\),
+\[
+ (2/p)\|\Delta^K S\|_F\le 2D\,16^{-K}<8\cdot4^{-K}\le1/8.
+\]
+
+By support, \(\langle Y_K,H\rangle=0\), hence \(\langle S,H\rangle=\langle\Delta^K S,H_T\rangle-\langle Q_K,N\rangle\). The first pairing has magnitude at most \(\|N\|_F/8\), and the second at most \(3\|N\|_*/8\). The \href{\repo/blob/\rev/MatrixCompletion/Foundations.lean#L237}{nuclear-norm lower bound} gives
+\[
+ \norm{M+H}_*-\norm{M}_*
+ \ \ge\ \langle S,H\rangle+\norm N_* \ \ge\ \tfrac12\norm N_*,
+\]
+since \(\|N\|_F\le\|N\|_*\). If \(N=0\) then the bound on \(H_T\) forces \(H=0\). Thus every nonzero feasible perturbation strictly increases the objective. It remains to bound \(Q_K\).
+
+\newpage
+\section*{A direct moment bound for each degree}
+
+Write \(Q_K=\sum_{j=1}^K F_j\). To isolate the centered draws in its \(j\)th term, set
+\[
+ B_j=(R_\Omega-I)(I_T-A_\Omega)^{j-1}S,\qquad F_j=P_{T^\perp} B_j .
+\]
+Since \(\Delta^{j-1}S\in T\), projecting it onto \(T^\perp\) gives zero. Every term of \(B_j\) contains \(j\) centered draws from the same mask.
+
+\begin{lemma}[Tail bound for one degree]\label{lem:degree}
+Under the hypotheses of Theorem~\ref{thm:recovery} with \(C=2^{38}\), each integer \(1\le j\le\log D\) satisfies
+\[
+ \Prob\{\norm{F_j}_{\op}>4^{-j}\}\le16^{-j}D^{-9}.
+\]
+\end{lemma}
+
+\emph{Proof sketch.}
+As in the moment proof of Wigner's semicircle law \cite{tao-semicircle},
+a trace term has zero expectation if a draw occurs only once. Cand\`es and Tao used trace moments to
+bound a Neumann-series certificate \cite[\S3.6]{ct}. Here
+\(\operatorname{tr}((B_j^{\mathsf T} B_j)^k)\) dominates
+\(\norm{B_j}_{\op}^{2k}\) and has \(s=2kj\) draw positions. For a partition \(\pi\) into \(b\) blocks, \(C_\pi\) sums the coefficients over one entry per block, allowing coincidences. For a block of size \(\ell\), \(L^{\ell-1}\) offsets the power \(p^{-(\ell-1)}\) in the cumulant recursion~\cite{speed}.
+
+An outer-product trace pairs adjacent vectors cyclically. For matrix units it identifies rows within pairs and columns across pair boundaries. Each of the three tangent-kernel terms identifies coordinates or contributes frame inner products on each axis. The same trace identity joins the resulting paths into one \href{\repo/blob/\rev/MatrixCompletion/EvenWord.lean}{rank-one cycle} in \(\R^r\).
+
+Give each coordinate class a register for its chosen frame index \cite[\S2]{ajz}. For a repeated class, Parseval and leverage bound the first and last maps by \(\sqrt L\) each. An interior visit costs \(L\), and a singleton costs one. Thus \(t\) visits to \(c\) classes give the \href{\repo/blob/\rev/MatrixCompletion/CycleFrame.lean}{trace bound} \(rL^{t-c}\). If \(\delta\) steps contribute inner products on both axes, then \(t=s+\delta\). The \(b\) blocks join their row and column classes by edges. Consecutive roots meet, and consecutive blocks along a path meet or are joined by a bridge at a doubly active step. The \href{\repo/blob/\rev/MatrixCompletion/EvenCount.lean}{connected graph} has at most \(b+\delta\) edges, so \(c\le b+\delta+1\). Since \(r\le n_2 L\) and \(L\le1\), summing all kernel choices gives the \href{\repo/blob/\rev/MatrixCompletion/DirectMomentTrace.lean}{coefficient bound} \(n_2\,3^{2k(j-1)}L^{s-b}\).
+
+Any integer \(k\) with \(4\log D<kj\le8\log D\) suffices. The formal proof takes the first power of two for which \(kj>4\log D\). The sampling hypothesis gives \((L/p)\log D\le 2^{-37}\), hence \(8sL/p\le 256^{-2}\). Removing a block of size \(\ell\) contributes \(L^{\ell-1}\). The \href{\repo/blob/\rev/MatrixCompletion/TerminalSingleRepeatTraceTransfer.lean}{cumulant induction} sums over its partners and bounds the expected trace by \(n_2(3^{j-1})^{2k}256^{-s}\). Since \(s\ge8\log D\), we have \(n_2\,4^{-s}\le D^{-9}\). This gives the \href{\repo/blob/\rev/MatrixCompletion/DirectMomentDegree.lean}{whole-degree moment estimate}
+\[
+ \E\norm{B_j}_{\op}^{2k}\le D^{-9}\big(3^{j-1}/64^j\big)^{2k}
+ \le D^{-9}16^{-2kj}.
+\]
+The projection \(P_{T^\perp}B_j=(I-UU^{\mathsf T})B_j(I-VV^{\mathsf T})\) contracts the operator norm. Markov's inequality at \(4^{-j}\) gives failure probability at most \(D^{-9}4^{-2kj}\le D^{-9}16^{-j}\), as \(k\ge1\).
+
+\paragraph{Summing over all degrees.}
+Since \(K\le\log D\), Lemma~\ref{lem:degree} applies to every term of \(Q_K\). If \(\|F_j\|_{\op}\le4^{-j}\) for all \(j\le K\), then \(\|Q_K\|_{\op}\le\sum_{j=1}^K4^{-j}\le1/3<3/8\). A union bound on the same observation mask gives the \href{\repo/blob/\rev/MatrixCompletion/CutoffPolynomial.lean}{polynomial estimate}
+\[
+ \Prob\{\norm{Q_K}_{\op}>3/8\}
+ \le D^{-9}\sum_{j=1}^K16^{-j}\le D^{-9}/15.
+\]
+The \href{\repo/blob/\rev/MatrixCompletion/FiniteCertificate.lean}{finite certificate} gives Theorem~\ref{thm:recovery} with failure probability at most \(\tfrac12D^{-3}+D^{-9}/15\le D^{-3}\).
+
+\newpage
+
+\appendix
+\section{Why the square rate is necessary}\label{app:minimax}
+Fix \(1\le r\le n/4\) and \(1\le\mu\le n/r\). We use the missed-row idea of Cand\`es and Tao \cite[\S2]{ct}.\footnote{In the rank-one example of \cite[\S2]{ct}, the alternative completion can depend on which row is missed. Theorem~1.7 of \cite{ct} fixes the pair before sampling, as its \href{https://arxiv.org/pdf/0903.1476\#page=46}{appendix} makes explicit. For \(m=n\ge3\) and \(r=\mu_0=1\), the largest fixed-pair collision probability is \((1-1/n)^n\), strictly between \(2\varepsilon/n\) and \(\varepsilon=2/5\). The \href{\auditbase/fixed-pair/CandesTaoFixedPair.lean\#L158}{\(4\times4\) example} gives \(1/5<81/256<2/5\).} We construct \(M_0=UV^{\mathsf T}\) with orthonormal columns in \(U,V\), row leverages at most \(\mu r/n\), and at least \(n/2\) nonzero rows of \(M_0\) supported on at most \(4n/(\mu r)\) columns each.
+
+To construct \(U\), put \(a=r/n\). Fill each column to squared norm one using rows \(\sqrt a\,e_k\). Whenever a remainder \(0<t<a\) is left, add the two rows
+\[
+   \sqrt{t/2}\,e_k+\sqrt{a-t/2}\,e_{k+1},\qquad
+   \sqrt{t/2}\,e_k-\sqrt{a-t/2}\,e_{k+1}.
+\]
+Their cross terms cancel. They fill column \(k\) and contribute \(2a-t<1\) to column \(k+1\). Every row has squared norm \(a\). In the last column the unfilled energy is an integer multiple of \(a\), since the total energy is \(r=na\). Hence there are exactly \(n\) rows. At most \(2(r-1)\) belong to a transition pair, and each column meets at most \(1/a\) single-coordinate rows and four transition rows. Appendix~D of the companion paper gives an explicit version of this Spectral Tetris construction \cite{frames}.
+
+For \(1\le\mu<2\), take \(V=U\). Its column supports have size at most \(n/r+4\le 4n/(\mu r)\). For \(\mu\ge2\), take the \(r\) columns of \(V\) to be normalized indicators of disjoint sets of size \(s=\lceil n/(\mu r)\rceil\). These fit since \(s\le n/(2r)+1\le n/r\), and their leverages are at most \(1/s\le\mu r/n\). In either case a single-coordinate row of \(U\) selects a nonzero column of \(V\) with the required support size.
+
+Multiply the rows of \(M_0\) by independent fair signs before drawing the mask. This preserves rank \(r\) and both leverage bounds. For
+\[
+  0\le p\le\min\!\left\{\tfrac12,\tfrac{\mu r\log n}{16n}\right\},
+\]
+a designated row with column support \(J_i\) is missed when no entry in that support is observed. This has probability \((1-p)^{|J_i|}\ge e^{-2p|J_i|}\ge n^{-1/2}\). Independence across the designated rows gives
+\[
+  \Prob\{\text{at least one row support is missed}\}
+  \ \ge\ 1-(1-n^{-1/2})^{n/2}\ \ge\ 1-e^{-\sqrt n/2}.
+\]
+ Given such a mask, flipping the first missed sign pairs two distinct matrices with identical data. Any estimator, including a randomized one, errs with probability at least \(1/2\) on average across the pair. Consequently some matrix fixed before sampling has failure probability at least \((1-e^{-\sqrt n/2})/2\). Since the expected sample count is \(n^2p\), high-probability recovery in the sparse square regime requires \(\Omega(\mu rn\log n)\) observations in expectation.
+
+\newpage
+\section{The Lean statement}\label{app:lean}
+The following excerpt from the \href{\repo/blob/\rev/MatrixCompletion/ProofAudit.lean}{axiom audit} gives the type checked against the \href{\repo/blob/\rev/MatrixCompletion/RecoveryTheorem.lean}{recovery theorem}.
+
+{\footnotesize
+\begin{alltt}
+open MatrixCompletion in
+example :
+    \(\exists\) C c : \(\mathbb{R}\), 0 < C \(\land\) 0 < c \(\land\)
+      \(\forall\) (n\textsubscript{1} n\textsubscript{2} r : \(\mathbb{N}\)) (M : Mat n\textsubscript{1} n\textsubscript{2}) (S : CompactSVD M r) (\(\mu\) p : \(\mathbb{R}\)),
+        0 < n\textsubscript{1} \(\to\) 0 < n\textsubscript{2} \(\to\) 0 < r \(\to\)
+        1 \(\le\) \(\mu\) \(\to\) 0 \(\le\) p \(\to\) p \(\le\) 1 \(\to\) Incoherent S \(\mu\) \(\to\)
+        C * \(\mu\) * (r : \(\mathbb{R}\)) * Real.log ((n\textsubscript{1} : \(\mathbb{R}\)) + n\textsubscript{2}) / (\(\uparrow\)(min n\textsubscript{1} n\textsubscript{2}) : \(\mathbb{R}\)) \(\le\) p \(\to\)
+        1 - Real.rpow ((n\textsubscript{1} : \(\mathbb{R}\)) + n\textsubscript{2}) (-c) \(\le\) successProbability p M :=
+  matrix_completion_information_limit
+\end{alltt}
+}
+
+Here \texttt{successProbability p M} is the Bernoulli probability that \(M\) is the unique nuclear-norm minimizer among all matrices agreeing with the observations. The formal statement quantifies over positive \(C,c\). The proof supplies \(C=2^{38}\) and \(c=3\). The \href{\repo/blob/\rev/MatrixCompletion/Foundations.lean#L30-L80}{formal definitions} specify incoherence, the sampling law and uniqueness.
+
+The square lower bound is \texttt{Minimax.square\_minimax\_lower\_bound} in the \texttt{MatrixCompletion} namespace. At the \href{\repo/tree/\rev}{\texttt{\rev} release}, the default build checks both bounds and the axiom audit.
+{\small
+\begin{verbatim}
+git checkout v1.0.0
+lake exe cache get
+lake build
+lake env lean --run scripts/Replay.lean
+\end{verbatim}
+}
+The last command replays the project declarations through Lean's kernel, starting from Mathlib. The axiom audit checks that both theorems use only \texttt{propext}, \texttt{Classical.choice}, and \texttt{Quot.sound}.
+
+At the same release, \texttt{bash audit/check.sh} verifies independent formulations of the \href{\auditbase/recovery/StatementBridge.lean#L133}{rectangular recovery theorem} and the \href{\auditbase/minimax/MinimaxBridge.lean#L144}{square minimax lower bound}. It also checks the \href{\auditbase/fixed-pair/CandesTaoFixedPair.lean#L158}{fixed-pair counterexample}.
+\begin{thebibliography}{9}\small
+\setlength{\itemsep}{0pt}
+\bibitem{ajz} W.~Albar, M.~Junge and M.~Zhao. \href{https://arxiv.org/abs/1703.00546}{Noncommutative versions of the arithmetic-geometric mean inequality}. arXiv:1703.00546 (2017).
+\bibitem{cr} E.~J. Cand\`es and B.~Recht. \href{https://arxiv.org/abs/0805.4471}{Exact matrix completion via convex optimization}. \emph{Found. Comput. Math.} 9 (2009), 717--772.
+\bibitem{ct} E.~J. Cand\`es and T.~Tao. \href{https://arxiv.org/abs/0903.1476}{The power of convex relaxation: near-optimal matrix completion}. \emph{IEEE Trans. Inform. Theory} 56 (2010), 2053--2080.
+\bibitem{frames} P.~G. Casazza, A.~Heinecke, F.~Krahmer and G.~Kutyniok. \href{https://arxiv.org/abs/1009.3663}{Optimally sparse frames}. arXiv:1009.3663 (2011).
+\bibitem{dc} L.~Ding and Y.~Chen. \href{https://arxiv.org/abs/1803.07554}{Leave-one-out approach for matrix completion: primal and dual analysis}. \emph{IEEE Trans. Inform. Theory} 66 (2020), 7274--7301.
+\bibitem{gross} D.~Gross. \href{https://arxiv.org/abs/0910.1879}{Recovering low-rank matrices from few coefficients in any basis}. \emph{IEEE Trans. Inform. Theory} 57 (2011), 1548--1566.
+\bibitem{recht} B.~Recht. \href{https://jmlr.org/papers/v12/recht11a.html}{A simpler approach to matrix completion}. \emph{J. Mach. Learn. Res.} 12 (2011), 3413--3430.
+\bibitem{speed} T.~P. Speed. \href{https://doi.org/10.1111/j.1467-842X.1983.tb00391.x}{Cumulants and partition lattices}. \emph{Aust. J. Stat.} 25 (1983), 378--388.
+\bibitem{tao-semicircle} T.~Tao. \href{https://terrytao.wordpress.com/2010/02/02/254a-notes-4-the-semi-circular-law/}{254A, Notes 4: The semi-circular law}. Lecture notes (2010).
+\end{thebibliography}
+\end{document}
