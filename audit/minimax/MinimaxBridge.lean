@@ -8,13 +8,7 @@ noncomputable section
 namespace IndependentMinimaxAudit
 open MatrixCompletion MatrixCompletion.Minimax
 
-/- Compute the released proposition directly from the declaration in the imported environment. -/
-open Lean Elab Term in
-elab "releasedMinimaxType" : term => do
-  let info ← getConstInfo ``square_minimax_lower_bound
-  return info.type
-
-def ReleasedClaim : Prop := releasedMinimaxType
+def ReleasedClaim : Prop := type_of% @square_minimax_lower_bound
 
 private abbrev productEvents (n : ℕ) : MeasurableSpace (Mat n n) :=
   inferInstanceAs (MeasurableSpace (Fin n → Fin n → ℝ))

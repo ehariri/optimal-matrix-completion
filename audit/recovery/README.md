@@ -5,9 +5,11 @@ A fresh agent received the mathematical statement and definitions
 from Section 1 of the full paper. It wrote [PaperStatement.lean](PaperStatement.lean)
 using Mathlib alone. The frozen file has SHA-256 `538d385cf0d0296ffc26a8fe29bb46826016757c075f22085c6055cd272fae77`.
 
-[ReleasedStatement.lean](ReleasedStatement.lean) uses an elaboration tactic to
-retrieve the universal proof in the compiled existential theorem. Lean checks
-that proof term at the type with \(C=2^{38}\) and failure exponent \(3\).
+The recovery proof at the explicit constants is named `recovery_at_release_constants`.
+The public existential theorem packages that proof with \(C=274877906944\) and
+\(c=3\). A syntactic check of its compiled body verifies the witnesses and the
+proof it uses. Lean then checks the same proof against the audit statement with
+\(C=2^{38}\) and \(c=3\). [Released statement check](ReleasedStatement.lean)
 
 [SpectralBridge.lean](SpectralBridge.lean) constructs a compact SVD from the
 eigenbasis of \(X^{\mathsf T}X\) and proves equality of the two nuclear norms
