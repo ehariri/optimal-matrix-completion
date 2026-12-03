@@ -1,5 +1,8 @@
 # Optimal Matrix Completion
 
+[![Lean CI](https://github.com/ehariri/optimal-matrix-completion/actions/workflows/lean-ci.yml/badge.svg?branch=main&event=push)](https://github.com/ehariri/optimal-matrix-completion/actions/workflows/lean-ci.yml?query=branch%3Amain)
+[![cLEANsheet Verified Gold at d1ba7d2](https://img.shields.io/badge/cLEANsheet_Verified-Gold-D4AF37?style=flat-square)](https://anrgusc.github.io/cLEANsheet/?repo=ehariri%2Foptimal-matrix-completion&ref=d1ba7d2032dd94120fd86e4f673b685832a8e8d0&arxiv=2611.40571)
+
 Emaan Hariri · [Full paper (PDF)](paper/full-proof/optimal-matrix-completion-full.pdf) · [Short proof sketch (PDF)](paper/optimal-matrix-completion.pdf) · [Paper-to-Lean correspondence](THEOREMS.md) · [Proof map](docs/PROOF_MAP.md)
 
 This repository contains the Lean 4 proofs of both bounds in *Optimal Matrix Completion*.
