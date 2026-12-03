@@ -2,7 +2,7 @@
 
 The 50 proof modules below appear in dependency order. Their 3,373 lines and the 47-line axiom audit give 3,420 lines under `MatrixCompletion/` at tag `v1.0.0`. The last column counts declarations written in the source, including instances. [Verification record](VERIFICATION.md)
 
-[`MatrixCompletion.lean`](../MatrixCompletion.lean) exports the rectangular recovery theorem and the square minimax lower bound, and [`ProofAudit.lean`](../MatrixCompletion/ProofAudit.lean) checks the recovery statement and the axiom dependencies of both proofs. The [proof map](PROOF_MAP.md) explains how the two trace estimates imply recovery.
+[`MatrixCompletion.lean`](../MatrixCompletion.lean) exports the rectangular recovery theorem and the square minimax lower bound, and [`ProofAudit.lean`](../audit/ProofAudit.lean) checks the recovery statement and the axiom dependencies of both proofs. The [proof map](PROOF_MAP.md) explains how the two trace estimates imply recovery.
 
 | # | File | Description | Lines | Source declarations |
 | ---: | --- | --- | ---: | ---: |

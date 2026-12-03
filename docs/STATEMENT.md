@@ -151,11 +151,11 @@ it.
 
 - Only independent Bernoulli sampling is covered. The transfer to a fixed
   number of entries drawn uniformly at random is not formalized.
-- The theorem states that $C$ and $c$ exist. The values $C=2^{38}$ and $c=3$
-  are read off from the proof and are not themselves a Lean theorem.
-- [ProofAudit.lean](../MatrixCompletion/ProofAudit.lean) restates the theorem
-  without the `InformationLimit` abbreviation, and the build fails if the
-  proved theorem does not match it.
+- The public theorem uses $C=2^{38}$ and $c=3$. The recovery audit checks both
+  witnesses against the compiled theorem. [Witness check](../audit/recovery/ReleasedStatement.lean)
+- [ProofAudit.lean](../audit/ProofAudit.lean) restates the theorem without the
+  `InformationLimit` abbreviation. Running `bash audit/check.sh` checks the
+  public theorem against that statement.
 - `Foundations.lean` imports only Mathlib and declares no notation, instances
   or attributes, so nothing in the proof files can change what the statement
   means.

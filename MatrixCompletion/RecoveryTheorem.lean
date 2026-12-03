@@ -7,11 +7,13 @@ namespace MatrixCompletion
 open Online SampleReuse
 noncomputable section
 
-/-- Incoherence and independent Bernoulli sampling at the single-log rate suffice
-for unique nuclear-norm recovery with polynomially high probability. -/
-theorem matrix_completion_information_limit : InformationLimit := by
-  refine ⟨274877906944, 3, by norm_num, by norm_num, ?_⟩
-  intro n₁ n₂ r M S μ p h₁ h₂ hr hμ hp hp₁ hi rate
+/-- Recovery at the explicit witnesses used in the information-limit theorem. -/
+theorem recovery_at_release_constants
+    (n₁ n₂ r : ℕ) (M : Mat n₁ n₂) (S : CompactSVD M r) (μ p : ℝ)
+    (h₁ : 0 < n₁) (h₂ : 0 < n₂) (hr : 0 < r)
+    (hμ : 1 ≤ μ) (hp : 0 ≤ p) (hp₁ : p ≤ 1) (hi : Incoherent S μ)
+    (rate : 274877906944 * μ * (r : ℝ) * Real.log ((n₁ : ℝ) + n₂) / (↑(min n₁ n₂) : ℝ) ≤ p) :
+    1 - Real.rpow ((n₁ : ℝ) + n₂) (-(3 : ℝ)) ≤ successProbability p M := by
   let D := (n₁ : ℝ) + n₂
   have dim : 2 ≤ D := by dsimp [D]; exact_mod_cast (by omega : 2 ≤ n₁+n₂)
   have hlog : 0 < Real.log D := Real.log_pos (by linarith)
@@ -44,6 +46,11 @@ theorem matrix_completion_information_limit : InformationLimit := by
     linarith [show (0:ℝ) ≤ D⁻¹^3 by positivity]
   · rw [show successProbability 1 M = 1 from eventProbability_one _ (uniqueRecovery_univ M)]
     linarith [show (0:ℝ) ≤ D⁻¹^3 by positivity]
+
+/-- Incoherence and independent Bernoulli sampling at the single-log rate suffice
+for unique nuclear-norm recovery with polynomially high probability. -/
+theorem matrix_completion_information_limit : InformationLimit :=
+  ⟨274877906944, 3, by norm_num, by norm_num, recovery_at_release_constants⟩
 
 end
 end MatrixCompletion

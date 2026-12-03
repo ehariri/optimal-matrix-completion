@@ -3,7 +3,7 @@ set -euo pipefail
 
 cd "$(dirname "$0")/.."
 lake build
-lake env lean MatrixCompletion/ProofAudit.lean
+lake env lean --run audit/ProofAudit.lean
 lake env lean --run scripts/Replay.lean
 
 lake env bash -s <<'LEAN_AUDITS'

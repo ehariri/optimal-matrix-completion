@@ -29,13 +29,12 @@ lake build
 ```
 
 `lake exe cache get` downloads Mathlib's compiled files. With an empty project
-build directory, `lake build` compiles all 52 project library files, including
-the umbrella module and the audit.
+build directory, `lake build` compiles the 50 proof modules and the umbrella module.
 
 ### The audit
 
-[MatrixCompletion/ProofAudit.lean](../MatrixCompletion/ProofAudit.lean) is
-part of the build. It fails unless all three of the following hold.
+After the build, `bash audit/check.sh` runs [the axiom audit](../audit/ProofAudit.lean).
+It fails unless all three of the following hold.
 
 1. `matrix_completion_information_limit` proves the statement written out in
    full, without the `InformationLimit` abbreviation.
@@ -48,11 +47,11 @@ part of the build. It fails unless all three of the following hold.
 To run it on its own:
 
 ```bash
-lake env lean MatrixCompletion/ProofAudit.lean
+lake env lean --run audit/ProofAudit.lean
 ```
 
-After building, run the [kernel replay](../scripts/Replay.lean) to reproduce
-the declaration counts below.
+After building, run the [kernel replay](../scripts/Replay.lean) to check the
+declarations in your checkout. The counts below were recorded at `v1.0.0`.
 
 ```bash
 lake env lean --run scripts/Replay.lean
@@ -76,10 +75,8 @@ grep -rnwE "sorry|sorryAx" MatrixCompletion MatrixCompletion.lean
 grep -rnE "^\s*(private |protected )?axiom\b|native_decide|ofReduceBool|implemented_by|@\[extern|\bunsafe\b|skipKernelTC|addDeclWithoutChecking" MatrixCompletion
 ```
 
-The only metaprogram in the proof library is the audit itself, which reads the
-environment and changes nothing. The proof files use file-local shorthand of
-the form `local notation "E" => Entry n₁ n₂`, and no macros or syntax
-extensions.
+The proof files use file-local shorthand of the form `local notation "E" => Entry n₁ n₂`.
+The axiom audit reads the compiled proof library.
 
 ## Release checks
 

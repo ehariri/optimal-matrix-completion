@@ -1,6 +1,6 @@
 # Optimal Matrix Completion
 
-Emaan Hariri · [Full paper (PDF)](paper/full-proof/optimal-matrix-completion-full.pdf) · [Short proof sketch (PDF)](paper/optimal-matrix-completion.pdf) · [Proof map](docs/PROOF_MAP.md)
+Emaan Hariri · [Full paper (PDF)](paper/full-proof/optimal-matrix-completion-full.pdf) · [Short proof sketch (PDF)](paper/optimal-matrix-completion.pdf) · [Paper-to-Lean correspondence](THEOREMS.md) · [Proof map](docs/PROOF_MAP.md)
 
 This repository contains the Lean 4 proofs of both bounds in *Optimal Matrix Completion*.
 
@@ -18,4 +18,4 @@ lake exe cache get
 bash audit/check.sh
 ```
 
-The script builds the project, checks axiom dependencies, replays the proofs, and compares both theorems with independently formalized statements from the paper. [Audit guide](audit/README.md)
+The script builds the project, checks axiom dependencies, replays the proofs, and compares both theorems with independently formalized statements from the paper. GitHub Actions runs the same script on pushes and pull requests. [Audit guide](audit/README.md) · [CI workflow](.github/workflows/lean-ci.yml)

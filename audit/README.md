@@ -7,7 +7,7 @@ lake exe cache get
 bash audit/check.sh
 ```
 
-The command builds the `v1.0.0` proof, checks its axioms, and replays its declarations through the Lean kernel. It then compiles the following checks from source and replays them.
+The command builds the proof in this checkout, checks its axioms, and replays its declarations through the Lean kernel. It then compiles the following checks from source and replays them.
 
 | Check | Independent input | What Lean proves |
 | --- | --- | --- |
@@ -15,7 +15,7 @@ The command builds the `v1.0.0` proof, checks its axioms, and replays its declar
 | [Square minimax lower bound](minimax/README.md) | Theorem D.1 in the reconstruction PDF | Both formulations quantify over the same matrix class. Estimators translate in both directions with the same risk at every fixed input. The released proof supplies the reconstructed claim. |
 | [Four-by-four fixed-pair counterexample](fixed-pair/CandesTaoFixedPair.lean) | Theorem 1.7 and equations (I.18) and (I.20) of Candès and Tao | At the parameters below, the theorem's sampling hypothesis holds and every distinct admissible fixed pair collides with probability at most $81/256$. |
 
-Kernel replay checked 691 declarations in the release and 105 in these audits. Both paper theorems and the fixed-pair counterexample passed their axiom checks using only `propext`, `Classical.choice` and `Quot.sound`. [Verification record](../docs/VERIFICATION.md)
+At tag `v1.0.0`, kernel replay checked 691 proof declarations and 105 audit declarations. Both paper theorems and the fixed-pair counterexample passed their axiom checks using only `propext`, `Classical.choice` and `Quot.sound`. [Verification record](../docs/VERIFICATION.md)
 
 Each paper statement was written from its mathematical source in a Mathlib-only workspace and frozen before its bridge was constructed. The two audit directories record the original inputs and file digests. The fixed-pair example is a separate mathematical result.
 

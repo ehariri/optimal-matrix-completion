@@ -1,15 +1,11 @@
 import MatrixCompletion
 import Lean.Util.CollectAxioms
 
-/-! # Audit of the recovery proof
+/-! # Axiom audit of the public proofs
 
-Building this file checks three things:
-
-1. the public theorem proves the statement spelled out below in full;
-2. the public theorem depends only on Lean's three standard axioms;
-3. so does every other declaration in every module of this project.
-
-The build fails if any of them does not hold.
+Run `lake env lean --run audit/ProofAudit.lean` after building the library.
+Lean checks the expanded recovery statement and the axioms of both public theorems.
+Then `main` checks every declaration in the imported project modules.
 -/
 
 open MatrixCompletion in
@@ -33,8 +29,9 @@ example :
 #print axioms MatrixCompletion.Minimax.square_minimax_lower_bound
 
 open Lean in
-run_cmd do
-  let env ← getEnv
+def main : IO Unit := do
+  initSearchPath (← findSysroot)
+  let env ← importModules #[{ module := `MatrixCompletion }] {}
   let allowed := #[``propext, ``Classical.choice, ``Quot.sound]
   let mut state : CollectAxioms.State := {}
   for mod in env.header.modules, data in env.header.moduleData do
@@ -44,4 +41,5 @@ run_cmd do
         state := next
         let unexpected := state.axioms.filter fun ax => !allowed.contains ax
         unless unexpected.isEmpty do
-          throwError "{decl.name} depends on unapproved axioms {unexpected}"
+          throw (IO.userError s!"{decl.name} depends on unapproved axioms {unexpected}")
+  IO.println "Axiom check passed for all imported MatrixCompletion declarations."
